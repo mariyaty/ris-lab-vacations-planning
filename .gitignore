@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# .NET build output
+**/bin/
+**/obj/
+
+# Visual Studio local files
+.vs/
+
+# Локальные секреты
+appsettings.Development.json
+!appsettings.Development.json.example
