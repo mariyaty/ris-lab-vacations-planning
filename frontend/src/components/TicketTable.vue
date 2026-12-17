@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { statusLabels } from '../ticketsStore'
 import { currentUser } from '../authStore'
 import { assignTicket, changeTicketStatus, getUsers } from '../api/tickets'
@@ -37,6 +37,15 @@ async function ensurePlanners() {
   } catch (error) {
     rowMessage.value = { text: 'Не удалось загрузить список пользователей.', isError: true }
   }
+}
+
+onMounted(ensurePlanners)
+
+// Имя исполнителя для колонки таблицы (назначить можно только Planner).
+function assigneeName(item) {
+  if (!item.assigneeUserId) return "—"
+  const planner = planners.value.find((user) => user.id === item.assigneeUserId)
+  return planner ? planner.fullName : `№${item.assigneeUserId}`
 }
 
 function setRowMessage(id, text, isError = false) {
@@ -103,13 +112,14 @@ defineExpose({ ensurePlanners })
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>НОМЕР</th><th>ТЕМА ЗАЯВКИ</th><th>УЧАСТОК</th><th>СТАТУС</th><th>ДЕЙСТВИЯ</th><th></th></tr></thead>
+        <thead><tr><th>НОМЕР</th><th>ТЕМА ЗАЯВКИ</th><th>УЧАСТОК</th><th>СТАТУС</th><th>ИСПОЛНИТЕЛЬ</th><th>ДЕЙСТВИЯ</th><th></th></tr></thead>
         <tbody>
           <tr v-for="item in filteredItems" :key="item.id">
             <td><span class="request-number">{{ item.number }}</span></td>
             <td><div class="request-title">{{ item.title }}</div><div class="request-description">{{ item.description }}</div></td>
             <td><span class="site-chip">Участок {{ item.siteId }}</span></td>
             <td><span class="status-pill" :class="`status-${item.status.toLowerCase()}`"><i></i>{{ statusLabels[item.status] }}</span></td>
+            <td>{{ assigneeName(item) }}</td>
             <td>
               <!--
                 Действия по матрице ролей (docs/role-matrix.md):
@@ -144,7 +154,7 @@ defineExpose({ ensurePlanners })
             </td>
             <td><button class="row-more" type="button" :aria-label="`Подробнее о заявке ${item.number}`" @click="notice = `${item.number}: ${item.description}`">···</button></td>
           </tr>
-          <tr v-if="filteredItems.length === 0"><td colspan="6" class="empty-state">Заявки не найдены. Попробуйте изменить запрос.</td></tr>
+          <tr v-if="filteredItems.length === 0"><td colspan="7" class="empty-state">Заявки не найдены. Попробуйте изменить запрос.</td></tr>
         </tbody>
       </table>
     </div>

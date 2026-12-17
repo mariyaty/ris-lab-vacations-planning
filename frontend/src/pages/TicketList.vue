@@ -38,8 +38,17 @@ async function loadTickets() {
 
 function onTableChanged() {
   // После назначения/смены статуса перечитываем список из API,
-  // чтобы UI совпадал с базой данных.
-  loadTickets()
+  // чтобы UI совпадал с базой данных. Обновляем без экрана «Загрузка»,
+  // иначе таблица пересоздаётся и сообщение под строкой пропадает.
+  refreshTickets()
+}
+
+async function refreshTickets() {
+  try {
+    setItems(await getTickets())
+  } catch {
+    // Ошибку покажет следующая явная загрузка списка.
+  }
 }
 
 onMounted(loadTickets)

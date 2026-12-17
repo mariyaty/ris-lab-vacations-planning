@@ -106,7 +106,7 @@ async function onCreate() {
           <div class="field-group">
             <label for="siteId">Номер участка <span>*</span></label>
             <input id="siteId" v-model.number="form.siteId" name="siteId" type="number" min="1" step="1" required :aria-invalid="Boolean(errors.siteId)" aria-describedby="siteId-error" />
-            <small>Идентификатор участка из справочника предприятия</small>
+            <small>Идентификатор участка из справочника: 1 — Участок связи, 2 — Локомотивное депо</small>
             <p v-if="errors.siteId" id="siteId-error" class="field-error" role="alert">{{ errors.siteId }}</p>
           </div>
           <div class="field-group">
