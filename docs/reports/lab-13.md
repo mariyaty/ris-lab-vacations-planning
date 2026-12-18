@@ -59,5 +59,3 @@ cd frontend && npm install && npm run dev
 ```
 
 Учебные учётные: `hr.ivanova`, `planner.petrov`, `manager.sidorova` — пароль `Passw0rd!` (учебный контур). Секреты и строка подключения БД здесь не публикуются.
-
-Подпись студента: __ дата: __
