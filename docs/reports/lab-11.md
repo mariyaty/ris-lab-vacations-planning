@@ -74,4 +74,3 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 
 Учебные логины: `hr.ivanova`, `planner.petrov`, `manager.sidorova` — пароль `Passw0rd!` (только учебный контур). Секреты и строка подключения БД в README не публикуются.
 
-Подпись студента: __ дата: __
