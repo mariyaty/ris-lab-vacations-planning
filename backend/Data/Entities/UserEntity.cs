@@ -6,7 +6,11 @@ public sealed class UserEntity
     public string FullName { get; set; } = string.Empty;
     public string Login { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
-    public string Role { get; set; } = string.Empty;
+    public int RoleId { get; set; }
+    public RoleEntity RoleRef { get; set; } = null!;
+
+    /// <summary>Код роли из справочника (в таблице users не хранится).</summary>
+    public string Role => RoleRef.Code;
 
     public ICollection<VacationRequestEntity> CreatedRequests { get; set; }
         = new List<VacationRequestEntity>();

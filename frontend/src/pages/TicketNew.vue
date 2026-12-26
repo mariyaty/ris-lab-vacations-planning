@@ -128,7 +128,7 @@ async function onCreate() {
           <div class="form-actions"><RouterLink class="secondary-button" to="/">Отмена</RouterLink><button class="primary-button" type="submit" :disabled="isSubmitting"><span>{{ isSubmitting ? 'Создаём…' : 'Создать заявку' }}</span><span v-if="!isSubmitting">→</span></button></div>
         </form>
       </section>
-      <aside class="hint-card"><div class="hint-symbol">✦</div><h3>Перед созданием</h3><p>Проверьте, что тема отражает цель заявки, а номер участка соответствует справочнику предприятия.</p><div class="hint-divider"></div><div class="hint-line"><span>Статус после создания</span><strong class="status-pill status-new"><i></i>Новая</strong></div><div class="hint-line"><span>Номер заявки</span><strong>Назначается API</strong></div><div class="hint-caption">Данные поступают через API-модуль. Сейчас используется mock, имитирующий ответы сервера.</div></aside>
+      <aside class="hint-card"><div class="hint-symbol">✦</div><h3>Перед созданием</h3><p>Проверьте, что тема отражает цель заявки, а номер участка соответствует справочнику предприятия.</p><div class="hint-divider"></div><div class="hint-line"><span>Статус после создания</span><strong class="status-pill status-new"><i></i>Новая</strong></div><div class="hint-line"><span>Номер заявки</span><strong>Назначается API</strong></div><div class="hint-caption">Данные поступают через API-модуль. Адрес API и режим mock задаются в файле .env.</div></aside>
     </div>
   </section>
 </template>

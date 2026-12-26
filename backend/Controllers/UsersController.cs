@@ -40,7 +40,7 @@ public sealed class UsersController : ControllerBase
 
         var users = await _db.Users.AsNoTracking()
             .OrderBy(x => x.Id)
-            .Select(x => new UserItem(x.Id, x.FullName, x.Login, x.Role))
+            .Select(x => new UserItem(x.Id, x.FullName, x.Login, x.RoleRef.Code))
             .ToListAsync();
 
         return Ok(users);

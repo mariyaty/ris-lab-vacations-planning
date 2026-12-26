@@ -14,9 +14,32 @@ public sealed class ApplicationDataContext : DbContext
     public DbSet<UserEntity> Users => Set<UserEntity>();
     public DbSet<VacationRequestEntity> VacationRequests => Set<VacationRequestEntity>();
 
+    public DbSet<RoleEntity> Roles => Set<RoleEntity>();
+    public DbSet<StatusEntity> Statuses => Set<StatusEntity>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<RoleEntity>(entity =>
+        {
+            entity.ToTable("roles");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Code).HasColumnName("code").HasMaxLength(30).IsRequired();
+            entity.Property(e => e.Name).HasColumnName("name").HasMaxLength(80).IsRequired();
+            entity.HasAlternateKey(e => e.Code).HasName("roles_code_key");
+        });
+
+        modelBuilder.Entity<StatusEntity>(entity =>
+        {
+            entity.ToTable("statuses");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Code).HasColumnName("code").HasMaxLength(20).IsRequired();
+            entity.Property(e => e.Name).HasColumnName("name").HasMaxLength(80).IsRequired();
+            entity.HasAlternateKey(e => e.Code).HasName("statuses_code_key");
+        });
 
         modelBuilder.Entity<SiteEntity>(entity =>
         {
@@ -36,12 +59,7 @@ public sealed class ApplicationDataContext : DbContext
 
         modelBuilder.Entity<UserEntity>(entity =>
         {
-            entity.ToTable("users", table =>
-            {
-                table.HasCheckConstraint(
-                    "users_role_check",
-                    "\"role\" IN ('HRSpecialist', 'Planner', 'Manager')");
-            });
+            entity.ToTable("users");
 
             entity.HasKey(e => e.Id);
 
@@ -58,10 +76,16 @@ public sealed class ApplicationDataContext : DbContext
                 .HasColumnName("password_hash")
                 .HasMaxLength(255)
                 .IsRequired();
-            entity.Property(e => e.Role)
-                .HasColumnName("role")
-                .HasMaxLength(30)
-                .IsRequired();
+            entity.Property(e => e.RoleId).HasColumnName("role_id");
+            entity.Ignore(e => e.Role);
+            entity.HasOne(e => e.RoleRef)
+                .WithMany()
+                .HasForeignKey(e => e.RoleId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("users_role_id_fkey");
+            entity.Navigation(e => e.RoleRef).AutoInclude();
+            entity.HasIndex(e => e.RoleId)
+                .HasDatabaseName("users_role_id_idx");
 
             entity.HasAlternateKey(e => e.Login)
                 .HasName("users_login_key");
@@ -78,10 +102,6 @@ public sealed class ApplicationDataContext : DbContext
                 table.HasCheckConstraint(
                     "vacation_requests_description_check",
                     "char_length(btrim(description)) BETWEEN 10 AND 500");
-
-                table.HasCheckConstraint(
-                    "vacation_requests_status_check",
-                    "status IN ('New', 'InProgress', 'Closed', 'Cancelled')");
             });
 
             entity.HasKey(e => e.Id);
@@ -100,9 +120,14 @@ public sealed class ApplicationDataContext : DbContext
                 .HasMaxLength(500)
                 .IsRequired();
             entity.Property(e => e.SiteId).HasColumnName("site_id");
-            entity.Property(e => e.Status)
-                .HasColumnName("status")
-                .HasMaxLength(20).IsRequired();
+            entity.Property(e => e.StatusId).HasColumnName("status_id");
+            entity.Ignore(e => e.Status);
+            entity.HasOne(e => e.StatusRef)
+                .WithMany()
+                .HasForeignKey(e => e.StatusId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("vacation_requests_status_id_fkey");
+            entity.Navigation(e => e.StatusRef).AutoInclude();
             entity.Property(e => e.CreatedAt)
                 .HasColumnName("created_at")
                 .HasColumnType("timestamp with time zone")
@@ -130,7 +155,7 @@ public sealed class ApplicationDataContext : DbContext
                 .HasForeignKey(e => e.AssigneeUserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            entity.HasIndex(e => e.Status)
+            entity.HasIndex(e => e.StatusId)
                 .HasDatabaseName("vacation_requests_status_idx");
 
             entity.HasIndex(e => e.SiteId)

@@ -1,8 +1,8 @@
 namespace RisVacationPlanning.Backend.Auth;
 
 /// <summary>
-/// Названия ролей пользователей системы. Совпадают с ограничением
-/// CHECK в PostgreSQL (db/schema.sql) и матрицей ролей docs/role-matrix.md.
+/// Названия ролей пользователей системы. Совпадают с кодами
+/// справочника roles в PostgreSQL (db/seed.sql) и матрицей ролей docs/role-matrix.md.
 /// </summary>
 public static class Roles
 {

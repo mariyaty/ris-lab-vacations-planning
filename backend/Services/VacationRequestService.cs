@@ -60,7 +60,7 @@ public sealed class VacationRequestService : IVacationRequestService
             Title = title.Trim(),
             SiteId = siteId,
             Description = description.Trim(),
-            Status = "New",
+            StatusRef = await _db.Statuses.SingleAsync(x => x.Code == "New"),
             CreatedByUserId = createdByUserId,
             AssigneeUserId = null,
             CreatedAt = DateTime.UtcNow
@@ -106,11 +106,11 @@ public sealed class VacationRequestService : IVacationRequestService
         {
             return (
                 ToModel(entity),
-                "Нельзя перевести заявку в InProgress без назначенного исполнителя."
+                "Нельзя перевести заявку в статус «В работе» без назначенного исполнителя."
             );
         }
 
-        entity.Status = status;
+        entity.StatusRef = await _db.Statuses.SingleAsync(x => x.Code == status);
 
         await _db.SaveChangesAsync();
 
@@ -119,7 +119,7 @@ public sealed class VacationRequestService : IVacationRequestService
 
     public async Task<UserEntity?> GetAssigneeCandidateAsync(int userId) =>
         await _db.Users.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == userId && x.Role == "Planner");
+            .FirstOrDefaultAsync(x => x.Id == userId && x.RoleRef.Code == "Planner");
 
     private static VacationRequest ToModel(VacationRequestEntity entity) =>
         new(

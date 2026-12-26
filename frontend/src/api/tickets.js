@@ -2,10 +2,11 @@
 // переменные окружения Vite (см. .env.example):
 //   VITE_API_BASE_URL=http://localhost:5000
 //   VITE_USE_MOCK=false
+// Mock включается только явно: VITE_USE_MOCK=true (учебный режим ЛР6).
 import { mockCreateTicket, mockGetTickets } from './mockTickets'
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+const baseUrl = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000'
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 // Cookie-аутентификация (ЛР11): браузер обязан отправлять vp_session.
 const CREDENTIALS = 'include'

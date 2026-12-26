@@ -58,6 +58,8 @@ dotnet user-secrets init
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=course_vacation_planning;Username=<ваш_пользователь>;Password=<ваш_пароль>"
 ```
 
+После обновления до справочников `roles`/`statuses` пересоздайте учебную базу (`schema.sql`, затем `seed.sql`; введённые заявки удалятся) либо, если она создавалась миграциями, выполните `dotnet ef database update`.
+
 Секрет не хранится в Git. Если схема уже создана `db/schema.sql`, миграции можно пропустить; для чистой базы: `dotnet ef database update`.
 
 Формат строки подключения с плейсхолдером пароля — в примере [backend/appsettings.Development.json.example](backend/appsettings.Development.json.example). Скопируйте его в `backend/appsettings.Development.json` и подставьте свой пароль вместо `{PUT_YOUR_PASSWORD_HERE}` — реальный `appsettings.Development.json` добавлен в `.gitignore` и в Git не попадает. Приоритетный способ — User Secrets; `appsettings.Development.json` — альтернатива, если User Secrets недоступны.
@@ -77,10 +79,13 @@ dotnet run
 ```bash
 cd frontend
 npm install
+cp .env.example .env   # обязательно перед npm run dev
 npm run dev
 ```
 
-Рабочий режим задан в `frontend/.env` (`VITE_USE_MOCK=false`, `VITE_API_BASE_URL=http://localhost:5000`). После изменения `.env` перезапустите `npm run dev`. В Network запросы идут на порт 5000.
+В `.env.example` задано `VITE_USE_MOCK=false`, `VITE_API_BASE_URL=http://localhost:5000`; mock включается только значением `true`. После изменения `.env` перезапустите `npm run dev`. В Network запросы идут на порт 5000.
+
+GitHub Codespaces в браузере: оставьте в `.env` пустое значение `VITE_API_BASE_URL=`, тогда запросы `/api` пойдут через proxy Vite.
 
 ### Порты
 
@@ -105,7 +110,7 @@ npm run dev
 1. Войти `hr.ivanova` → создать заявку на `/new` → зафиксировать id из Network (POST 201).
 2. В таблице выбрать Planner → «Назначить» (PATCH 200).
 3. Выйти, войти `planner.petrov` → «Сменить статус» → InProgress (PATCH 200).
-4. psql: `SELECT id, number, status, assignee_user_id FROM vacation_requests WHERE id = <id>;` — тот же id.
+4. psql: `SELECT id, number, status_id, assignee_user_id FROM vacation_requests WHERE id = <id>;` — тот же id.
 5. Перезапустить backend (`Ctrl+C`, `dotnet run`) — запись на месте.
 
 Полный чек-лист: [docs/acceptance-check.md](docs/acceptance-check.md). Проверка перед защитой: [docs/predefense-check.md](docs/predefense-check.md).
@@ -401,13 +406,15 @@ Swagger: `http://localhost:5000/swagger`.
 
 ## Лабораторная работа № 9. PostgreSQL и SQL
 
-В ЛР9 подготовлена отдельная SQL-схема для предметной области проекта. Она включает три таблицы:
+В ЛР9 подготовлена отдельная SQL-схема для предметной области проекта. Она включает пять таблиц:
 
+- `roles` — справочник ролей;
+- `statuses` — справочник статусов;
 - `sites` — справочник участков предприятия;
 - `users` — пользователи системы;
 - `vacation_requests` — заявки на планирование отпусков.
 
-В `db/schema.sql` находятся таблицы, первичные и внешние ключи, ограничения `CHECK` и индексы. В `db/seed.sql` находятся учебные записи с четырьмя допустимыми статусами. В `db/queries.sql` находятся запросы с фильтрацией, сортировкой, `JOIN` и `GROUP BY`, а также пример проверки ограничения статуса.
+В `db/schema.sql` находятся таблицы, первичные и внешние ключи, ограничения `CHECK` (длина темы и описания) и индексы. В `db/seed.sql` находятся учебные записи с четырьмя допустимыми статусами. В `db/queries.sql` находятся запросы с фильтрацией, сортировкой, `JOIN` и `GROUP BY`, а также пример проверки ограничения статуса.
 
 ### Запуск в GitHub Codespaces
 
@@ -445,18 +452,18 @@ sudo -u postgres psql -d course_vacation_planning -c "\dt"
 
 ```bash
 sudo service postgresql restart
-sudo -u postgres psql -d course_vacation_planning -c "SELECT status, COUNT(*) FROM vacation_requests GROUP BY status ORDER BY status;"
+sudo -u postgres psql -d course_vacation_planning -c "SELECT status_id, COUNT(*) FROM vacation_requests GROUP BY status_id ORDER BY status_id;"
 ```
 
 Ожидается по одной заявке для каждого статуса: `Cancelled`, `Closed`, `InProgress`, `New`.
 
-### Проверка ограничения CHECK
+### Проверка внешнего ключа
 
-В `db/queries.sql` в конце находится закомментированная вставка со статусом `Done`. Для проверки скопируйте этот запрос, уберите комментарии и выполните отдельно. PostgreSQL должен отклонить вставку с нарушением ограничения `CHECK`. Не добавляйте эту ошибочную строку в `seed.sql`.
+В конце `db/queries.sql` есть закомментированная вставка с `status_id = 99`. PostgreSQL должен отклонить её с нарушением внешнего ключа.
 
 ### Пересоздание учебной схемы
 
-`db/schema.sql` сначала удаляет только таблицы `vacation_requests`, `users` и `sites`, а затем создаёт их заново. Запускайте этот файл только в отдельной учебной базе `course_vacation_planning`: все данные в этих трёх таблицах будут удалены и созданы заново при повторном выполнении.
+`db/schema.sql` сначала удаляет только таблицы `vacation_requests`, `users`, `sites`, `roles` и `statuses`, а затем создаёт их заново. Запускайте этот файл только в отдельной учебной базе `course_vacation_planning`: все данные в этих таблицах будут удалены и созданы заново при повторном выполнении.
 
 ### Отчёт
 

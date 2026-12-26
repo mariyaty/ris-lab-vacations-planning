@@ -2,7 +2,7 @@
 
 ## 1. Общие сведения
 
-Для хранения информации используются три основные сущности: `VacationRequest` (заявка на планирование отпуска), `Site` (участок предприятия) и `User` (пользователь системы). Каждая сущность хранится в отдельной таблице и имеет первичный ключ `id`.
+Для хранения информации используются три основные сущности: `VacationRequest` (заявка на планирование отпуска), `Site` (участок предприятия) и `User` (пользователь системы), а также два справочника: `Role` (роли) и `Status` (статусы). Каждая сущность хранится в отдельной таблице и имеет первичный ключ `id`.
 
 `id` используется системой для однозначной идентификации записи. Поле `number` — отдельный человекочитаемый номер заявки. Эти значения не взаимозаменяемы.
 
@@ -16,13 +16,13 @@
 | `number` | string | обязательно, уникальный | Человекочитаемый номер заявки |
 | `title` | string | обязательно, 5–80 символов | Краткое название заявки |
 | `description` | string | обязательно, 10–500 символов | Описание задачи |
-| `status` | string | обязательно | Код текущего статуса |
+| `statusId` | integer | FK → `Status.id`, обязательно | Текущий статус |
 | `siteId` | integer | FK → `Site.id`, обязательно | Участок, к которому относится заявка |
 | `createdByUserId` | integer | FK → `User.id`, обязательно | Пользователь, создавший заявку |
 | `assigneeUserId` | integer | FK → `User.id`, допускает NULL | Назначенный ответственный |
 | `createdAt` | datetime | обязательно | Дата и время создания |
 
-`id`, `number`, `status`, `createdByUserId` и `createdAt` назначаются сервером. При создании клиент передаёт `title`, `siteId` и `description`. До назначения ответственного `assigneeUserId` имеет значение `NULL`.
+`id`, `number`, `statusId`, `createdByUserId` и `createdAt` назначаются сервером. При создании клиент передаёт `title`, `siteId` и `description`. До назначения ответственного `assigneeUserId` имеет значение `NULL`.
 
 ### 2.2. Site — участок предприятия
 
@@ -41,9 +41,17 @@
 | `fullName` | string | обязательно | Имя пользователя для отображения |
 | `login` | string | обязательно, уникальный | Учётное имя пользователя |
 | `passwordHash` | string | обязательно | Хеш пароля, не исходный пароль |
-| `role` | string | обязательно | Роль пользователя |
+| `roleId` | integer | FK → `Role.id`, обязательно | Роль пользователя |
 
-Дополнительные поля `fullName`, `login`, `passwordHash` и `role` уточняют модель пользователя для учебного приложения. Пароль в открытом виде не хранится.
+Дополнительные поля `fullName`, `login`, `passwordHash` и `roleId` уточняют модель пользователя для учебного приложения. Пароль в открытом виде не хранится.
+
+### 2.4. Role и Status — справочники
+
+| Поле | Тип | Ключ / обязательность | Назначение |
+|---|---|---|---|
+| `id` | integer | PK | Идентификатор |
+| `code` | string | уникальный | Код для API (`Planner`, `New` и т. п.) |
+| `name` | string | обязательно | Название по-русски |
 
 ## 3. Диаграмма сущность–связь (ER)
 
@@ -52,6 +60,21 @@ erDiagram
     Site ||--o{ VacationRequest : "содержит"
     User ||--o{ VacationRequest : "создаёт"
     User o|--o{ VacationRequest : "назначается"
+
+    Role ||--o{ User : "определяет"
+    Status ||--o{ VacationRequest : "определяет"
+
+    Role {
+        int id PK
+        string code
+        string name
+    }
+
+    Status {
+        int id PK
+        string code
+        string name
+    }
 
     Site {
         int id PK
@@ -63,7 +86,7 @@ erDiagram
         string fullName
         string login
         string passwordHash
-        string role
+        int roleId FK
     }
 
     VacationRequest {
@@ -71,7 +94,7 @@ erDiagram
         string number
         string title
         string description
-        string status
+        int statusId FK
         int siteId FK
         int createdByUserId FK
         int assigneeUserId FK
@@ -99,6 +122,6 @@ erDiagram
 - `VacationRequest.number` уникален и формируется сервером.
 - `siteId` и `createdByUserId` обязательны и должны ссылаться на существующие записи.
 - `assigneeUserId` может быть пустым; если он заполнен, он должен ссылаться на существующего пользователя с ролью `Planner`.
-- Допустимые значения `status`: `New`, `InProgress`, `Closed`, `Cancelled`.
+- `statusId` и `roleId` ссылаются на справочники; коды статусов: `New`, `InProgress`, `Closed`, `Cancelled`.
 - Ограничения длины `title` и `description` проверяются сервером.
 - Отмена не удаляет запись из базы данных.

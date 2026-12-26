@@ -17,7 +17,7 @@
 
 ## 2. Что сделали
 
-1. `backend/Auth/Roles.cs` — константы ролей `HRSpecialist`, `Planner`, `Manager` (совпадают с CHECK в `db/schema.sql`).
+1. `backend/Auth/Roles.cs` — константы ролей `HRSpecialist`, `Planner`, `Manager` (совпадают с кодами справочника `roles`).
 2. `backend/Auth/AuthSetup.cs` — выбрана и подключена cookie-аутентификация ASP.NET Core (`vp_session`, HttpOnly, SameSite=Lax, 8 часов). Выбор зафиксирован в README. События `OnRedirectToLogin`/`OnRedirectToAccessDenied` переписаны, чтобы API-клиенты получали 401/403, а не редирект 302.
 3. `backend/Auth/ClaimsPrincipalExtensions.cs` — набор утверждений cookie: uid, role, login, full_name; пароль и хэш в cookie не попадают.
 4. `backend/Auth/IAuthContextProvider.cs` + `backend/Auth/AuthContext.cs` — DI-провайдер контекста аутентификации; на каждый запрос сверяется, что пользователь всё ещё есть в базе.

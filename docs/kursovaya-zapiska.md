@@ -19,7 +19,7 @@
 
 ## 3. Модель данных
 
-Три таблицы (`db/schema.sql`, `docs/data-model.md`): `sites` — справочник участков, `users` — пользователи с ролью из CHECK-ограничения (`HRSpecialist`, `Planner`, `Manager`) и BCrypt-хэшем пароля, `vacation_requests` — заявки со статусами `New`, `InProgress`, `Closed`, `Cancelled` (CHECK-ограничение), связями на автора и исполнителя и индексами по статусу, участку, дате и исполнителю. EF Core-сущности: `backend/Data/Entities/`, миграции: `backend/Migrations/`.
+Пять таблиц (`db/schema.sql`, `docs/data-model.md`): справочники `sites`, `roles` (`HRSpecialist`, `Planner`, `Manager`) и `statuses` (`New`, `InProgress`, `Closed`, `Cancelled`), `users` — пользователи с внешним ключом на роль и BCrypt-хэшем пароля, `vacation_requests` — заявки с внешним ключом на статус, связями на автора и исполнителя и индексами по статусу, участку, дате и исполнителю. EF Core-сущности: `backend/Data/Entities/`, миграции: `backend/Migrations/`.
 
 ## 4. Реализация по слоям
 
